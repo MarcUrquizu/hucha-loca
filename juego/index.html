@@ -79,7 +79,7 @@ const COLORS=[['#d98a5a','#8a4a26','#ffd2b0'],['#d3d8d9','#7f8b8e','#ffffff'],['
 const MAXCOINS=22;
 const UPS={
   oro:{n:'Oro puro',d:'Todo paga un 50% más',m:99},
-  ceca:{n:'Monedas mejores',d:'Las monedas que compras salen un nivel más altas',m:7},
+  ceca:{n:'Monedas mejores',d:'Las que compres salen un nivel más altas, y las pequeñas que tengas suben con ellas',m:7},
   crit:{n:'Rebote de la suerte',d:'+6% de probabilidad de cobrar x10',m:6},
   golpe:{n:'Buena mano',d:'Tus toques pagan el doble y llegan más lejos',m:6},
   fuga:{n:'Cabezazo',d:'Tocar el techo de la hucha paga el triple',m:5},
@@ -95,7 +95,10 @@ const goal=()=>Math.round(250*2.9**(S.lv-1)), disc=()=>.88**u('rebaja');
 const cost={pad:()=>Math.ceil(60*1.95**S.nPad*disc()),coin:()=>Math.ceil(12*1.2**S.nCoin*disc()),merge:()=>Math.ceil(30*1.34**S.nMerge*disc())};
 const total=()=>coins.length+queue.length;
 const fmt=n=>{n=Math.floor(n);if(n<10000)return''+n;const s=['K','M','B','T','Qa','Qi','Sx','Sp'];let i=-1;while(n>=1000&&i<s.length-1){n/=1000;i++}return(n<10?n.toFixed(2):n<100?n.toFixed(1):Math.floor(n))+s[i]};
-function pair(){const c={};let b=-1;for(const t of coins.map(o=>o.t).concat(queue)){c[t]=(c[t]||0)+1;if(c[t]>1&&(b<0||t<b))b=t}return b}
+function pair(){const c={};let b=-1;for(const t of coins.map(o=>o.t).concat(queue)){c[t]=(c[t]||0)+1;if(c[t]>1&&t>b)b=t}return b}
+/* ninguna moneda se queda por debajo del nivel de las que se compran */
+function raise(){const m=u('ceca');queue=queue.map(t=>Math.max(t,m));
+  for(const c of coins)if(c.t<m){c.t=m;c.r=Math.min(9,5+m*.5);if(!c.e)burst(c.x,c.y,COLORS[m%9][2],8)}}
 function pay(v,x,y,big,key=-1){if(R()<.06*u('crit')){v*=10;big=true}
   S.cash+=v;S.prog+=v;earned+=v;
   /* los cobros seguidos del mismo cojín se suman en un solo número */
@@ -243,7 +246,7 @@ function dialog(h,p,opts){$('mh').textContent=h;$('mp').textContent=p;$('mc').te
   paused=true;$('modal').classList.add('on')}
 function offer(){const ks=Object.keys(UPS).filter(k=>u(k)<UPS[k].m).sort(()=>R()-.5).slice(0,3);
   if(S.lv%2===0&&u('ceca')<UPS.ceca.m&&!ks.includes('ceca'))ks[0]='ceca';
-  dialog('¡Objetivo conseguido!','Elige una mejora para siempre',ks.map(k=>[UPS[k].n+(u(k)?' '+(u(k)+1):''),UPS[k].d,()=>{S.up[k]=u(k)+1;S.lv++;S.prog=0;for(let i=0;i<8;i++)burst(cx+(R()-.5)*90,cy+(R()-.5)*80,COLORS[i][0],12);sfx('build',0,.7);save()}]))}
+  dialog('¡Objetivo conseguido!','Elige una mejora para siempre',ks.map(k=>[UPS[k].n+(u(k)?' '+(u(k)+1):''),UPS[k].d,()=>{S.up[k]=u(k)+1;raise();S.lv++;S.prog=0;for(let i=0;i<8;i++)burst(cx+(R()-.5)*90,cy+(R()-.5)*80,COLORS[i][0],12);sfx('build',0,.7);save()}]))}
 function levelUp(){sfx('win',0,.9);offer()}
 
 /* ---------- sonido ---------- */
@@ -289,7 +292,7 @@ function sndIcon(){$('snd').innerHTML='<svg viewBox="0 0 24 24"><path d="M4 9.50
 /* ---------- guardar ---------- */
 const state=()=>({...S,coins:coins.map(c=>c.t).concat(queue)});
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state()))}catch(e){}}
-function load(d){S={...fresh(),...d};coins=[];queue=[...S.coins].sort((a,b)=>b-a);spit=.5;sndIcon();paint();ui()}
+function load(d){S={...fresh(),...d};coins=[];queue=[...S.coins].sort((a,b)=>b-a);raise();spit=.5;sndIcon();paint();ui()}
 setInterval(save,4000);addEventListener('pagehide',save);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){save();AC?.suspend()}else AC?.resume()});
 
@@ -307,7 +310,7 @@ function start(d){resize();new ResizeObserver(resize).observe($('stage'));
   if(!d||!d.pads){d=null;try{d=JSON.parse(localStorage.getItem(KEY))}catch(e){}}
   load(d||{});requestAnimationFrame(frame)}
 const hot=self.claude?.hot;hot?.snapshot?.(state);
-self.__hucha={geo:()=>({cx,cy}),advance,act,cost,get S(){return S},total,pair,strike,get coins(){return coins},get BUF(){return BUF},unlock};
+self.__hucha={geo:()=>({cx,cy}),advance,act,cost,get S(){return S},total,pair,strike,get coins(){return coins},get queue(){return queue},load,get BUF(){return BUF},unlock};
 if(hot?.ready)hot.ready(start);else start(hot?.data);
 }
 </script></body></html>
