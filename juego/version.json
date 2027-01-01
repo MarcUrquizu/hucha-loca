@@ -1,5 +1,5 @@
 {
-  "version": 3,
-  "notas": "Fusionar une las dos monedas iguales de más valor, y al mejorar las monedas suben también las pequeñas",
-  "sha256": "c0e0b4cd00ca559a1661e81ae1bb8029764d79fdde0ad7f1a5433e47c79eebd8"
+  "version": 4,
+  "notas": "Fusionar es mucho más barato (la mitad que una moneda), une las dos iguales de más valor, y al mejorar las monedas suben también las pequeñas",
+  "sha256": "8cf981e5b84c99eab890d3d9eccf4d52ab824460462ce85e505a52c8dc282b6a"
 }
