@@ -92,7 +92,7 @@ let S=fresh(), coins=[], queue=[], floats=[], bits=[], waves=[], flash=[], time=
 /* ---------- economía ---------- */
 const u=k=>S.up[k]||0, val=t=>3**t*1.5**u('oro');
 const goal=()=>Math.round(250*2.9**(S.lv-1)), disc=()=>.88**u('rebaja');
-const cost={pad:()=>Math.ceil(60*1.95**S.nPad*disc()),coin:()=>Math.ceil(12*1.2**S.nCoin*disc()),merge:()=>Math.ceil(cost.coin()/2)};
+const cost={pad:()=>Math.ceil(60*1.95**S.nPad*disc()),coin:()=>Math.ceil(12*1.2**S.nCoin*disc()),merge:()=>Math.ceil(6*1.16**S.nMerge*disc())};
 const total=()=>coins.length+queue.length;
 const fmt=n=>{n=Math.floor(n);if(n<10000)return''+n;const s=['K','M','B','T','Qa','Qi','Sx','Sp'];let i=-1;while(n>=1000&&i<s.length-1){n/=1000;i++}return(n<10?n.toFixed(2):n<100?n.toFixed(1):Math.floor(n))+s[i]};
 function pair(){const c={};let b=-1;for(const t of coins.map(o=>o.t).concat(queue)){c[t]=(c[t]||0)+1;if(c[t]>1&&t>b)b=t}return b}
